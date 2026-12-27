@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "0.1.5"
+REPOSITORY = "0.1.6"
 VERSIONS = {
     "executors-docker": "0.1.3",
     "stores-s3": "0.1.4",

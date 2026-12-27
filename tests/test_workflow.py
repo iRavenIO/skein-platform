@@ -18,7 +18,7 @@ def _load(path: Path) -> dict[str, Any]:
 
 def test_only_a_tag_starts_a_workflow_and_publishes() -> None:
     assert set(_load(WORKFLOWS / "ci.yml")["on"]) == {"workflow_call", "workflow_dispatch"}
-    assert set(_load(WORKFLOWS / "release.yml")["on"]) == {"push"}
+    assert set(_load(WORKFLOWS / "release.yml")["on"]) == {"push", "workflow_dispatch"}
     assert set(_load(WORKFLOWS / "release.yml")["on"]["push"]) == {"tags"}
 
 

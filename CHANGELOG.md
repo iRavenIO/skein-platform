@@ -2,9 +2,9 @@
 
 A tag such as `0.1.3` is a version of the repository, with all its packages. The first public tag of this repository is `0.1.3`; older versions have no public tag. Since 0.1.2 a package gets a new version only when it changed itself, so its version can be lower than that of the repository. Each entry names the versions of the packages.
 
-## 0.1.5
+## 0.1.6
 
-The tag `0.1.4` was not published: a test still expected the workflow to start on a push. This is the first version on PyPI: `skein-executors-docker` 0.1.3, `skein-stores-s3` 0.1.4 and `skein-tracing-otlp` 0.1.3.
+The tags `0.1.4` and `0.1.5` were not published. This is the first version on PyPI: `skein-executors-docker` 0.1.3, `skein-stores-s3` 0.1.4 and `skein-tracing-otlp` 0.1.3.
 
 - `skein-executors-docker`: a Docker daemon that is down no longer counts as a container that is gone. A job could be taken for crashed, or started twice. The 30 seconds of silence after which a job is given up begin anew when the engine did not ask in between.
 - `skein-stores-s3`: a download that breaks off leaves no partial file. When the test object of `skein check` cannot be deleted, the check still gives its own answer.
