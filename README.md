@@ -5,7 +5,7 @@
 
 # skein-platform
 
-Packages for [Skein](https://github.com/iRavenIO/Skein) that say where the jobs of a flow run, where its runs are kept and where its traces go.
+Packages for [Skein](https://github.com/iRavenIO/Skein), the Python library for AI workflows in plain text, that say where the jobs of a flow run, where its runs are kept and where its traces go.
 
 ```skein
 FLOW: Greet from a container
