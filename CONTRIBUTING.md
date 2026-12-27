@@ -17,7 +17,7 @@ A package here gives Skein a place to run jobs (`executor`), a place to keep run
    ```console
    uv run skein docs packages/* --out wiki/
    ```
-8. **Check it**: `make check`. It is the gate; the workflow on GitHub runs only when someone starts it by hand.
+8. **Check it**: `make check`. It is the gate; GitHub runs it again on a pull request.
 
 A part that is missing in the core or in Drivers is asked for there. It is never copied or worked around here.
 

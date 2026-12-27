@@ -16,8 +16,12 @@ def _load(path: Path) -> dict[str, Any]:
     return data
 
 
-def test_only_a_tag_starts_a_workflow_and_publishes() -> None:
-    assert set(_load(WORKFLOWS / "ci.yml")["on"]) == {"workflow_call", "workflow_dispatch"}
+def test_a_pull_request_runs_the_tests_and_only_a_tag_publishes() -> None:
+    tests = _load(WORKFLOWS / "ci.yml")
+    assert set(tests["on"]) == {"pull_request", "workflow_call", "workflow_dispatch"}
+    # Code of a stranger runs here: it can read the repository and nothing more.
+    assert tests["permissions"] == {"contents": "read"}
+    assert "secrets." not in (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     assert set(_load(WORKFLOWS / "release.yml")["on"]) == {"push", "workflow_dispatch"}
     assert set(_load(WORKFLOWS / "release.yml")["on"]["push"]) == {"tags"}
 
