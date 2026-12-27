@@ -11,7 +11,7 @@ The first version on PyPI: `skein-executors-docker` 0.1.3, `skein-stores-s3` 0.1
 - `skein-tracing-otlp`: the answer of a receiver that refuses the spans is closed.
 - The page of each package lists every setting with its default, the limits, and the faults that people meet.
 - `docs/questions.md` answers the questions that people ask.
-- GitHub runs the tests on a push and on a pull request. A tag publishes the packages.
+- A version tag starts the tests on GitHub, and then publishes the packages.
 
 ## 0.1.3
 

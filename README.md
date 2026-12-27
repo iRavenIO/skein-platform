@@ -59,8 +59,6 @@ The image needs the same version of Skein as the engine ([what the image needs](
 
 ## Install
 
-The first release on PyPI is being prepared. Until it is there, write the address behind the name, as in `uv add "skein-stores-s3 @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/stores-s3"`.
-
 A project adds only the packages that it uses:
 
 ```console
