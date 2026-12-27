@@ -77,7 +77,7 @@ A package is chosen in the settings of a project; a flow never names it. The cor
 | [`skein-stores-s3`](packages/stores-s3/README.md) | `skein.stores`, scheme `s3` | the core, `skein-drivers-s3` (its client) |
 | [`skein-tracing-otlp`](packages/tracing-otlp/README.md) | `skein.tracers`, `otlp` | the core |
 
-The repository has version 0.1.4: `skein-stores-s3` 0.1.4, the other two 0.1.3. They need Skein 0.9 or later, `skein-tracing-otlp` 0.9.1 or later; `skein-stores-s3` also needs `skein-drivers-s3` 0.1.1 or later.
+The repository has version 0.1.5: `skein-stores-s3` 0.1.4, the other two 0.1.3. They need Skein 0.9 or later, `skein-tracing-otlp` 0.9.1 or later; `skein-stores-s3` also needs `skein-drivers-s3` 0.1.1 or later.
 
 There is no package for Kubernetes.
 
