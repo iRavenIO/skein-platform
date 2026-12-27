@@ -1,0 +1,15 @@
+FLOW: Write poems
+
+  WHEN a poem about {input.first} is written
+    AS [first]
+  RUN a poem for each topic [Write one]
+    AS [others]
+  RETURN {first.poem}
+
+  SCENARIO OUTLINE: Write one
+    WHEN a poem about {topic} is written
+      AS [one]
+    RETURN {one.poem}
+
+    PER [topic] IN {config.topics}
+      IN PARALLEL {2}

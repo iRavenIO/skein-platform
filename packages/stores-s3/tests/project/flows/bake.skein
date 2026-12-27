@@ -1,0 +1,9 @@
+FLOW: Bake what was ordered
+
+  WHEN {input.count} loaves are baked
+    AS [loaves]
+    REQUIRES the oven [elsewhere]
+    ONCE for the order {input.order}
+  THEN the bill for {loaves.list} is written
+    AS [bill]
+  RETURN {bill.total}

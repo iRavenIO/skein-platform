@@ -1,0 +1,70 @@
+[project]
+name = "skein-platform-workspace"
+version = "0.1.3"
+description = "The uv workspace of the Skein platform packages. Not a package, never published."
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "moto[s3,server]>=5",
+  "mypy",
+  "pytest>=8",
+  "ruff",
+  "skein-core",
+  "types-PyYAML",
+  "skein-executors-docker",
+  "skein-stores-s3",
+  "skein-tracing-otlp",
+  # packages of this repository; scripts/new.py adds a line here
+]
+
+[tool.uv]
+package = false
+python-preference = "only-managed"
+
+[tool.uv.workspace]
+members = ["packages/*"]
+
+[tool.uv.sources]
+skein-core = { git = "https://github.com/iRavenIO/Skein", branch = "main" }
+skein-drivers-s3 = { git = "https://github.com/iRavenIO/skein-drivers", branch = "main", subdirectory = "packages/s3" }
+skein-executors-docker = { workspace = true }
+skein-stores-s3 = { workspace = true }
+skein-tracing-otlp = { workspace = true }
+# packages of this repository; scripts/new.py adds a line here
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.md"]
+src = ["packages/*/src", "templates/*/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+explicit_package_bases = true
+mypy_path = "scripts"  # tests/test_readmes.py uses scripts/readme.py
+strict = true
+# projects of Skein for tests: their steps have no types
+exclude = ["/tests/project/", "/tests/remote_store/"]
+
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["packages", "templates", "tests"]
+addopts = "-m 'not live and not cluster' --import-mode=importlib"
+pythonpath = [
+  "scripts",
+  "templates/executor/src",
+  "templates/store/src",
+  "templates/tracer/src",
+  "templates/trigger/src",
+]
+markers = [
+  "live: talks to a real service (an S3 store, Docker or Podman, an OTLP receiver)",
+  "cluster: runs on the test cluster",
+]

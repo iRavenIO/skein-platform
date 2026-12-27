@@ -1,0 +1,24 @@
+[project]
+name = "bakery"
+
+[use]
+steps = ["steps/"]
+
+[store]
+url = "s3://keeps/bakery"
+binding = "storage"
+
+[drivers.storage]
+use = "skein_drivers_s3:S3Files"
+
+[executors]
+order = ["local", "elsewhere"]
+
+[executors.local]
+type = "local"
+
+[executors.elsewhere]
+type = "remote-test"
+offers = ["elsewhere"]
+store = "sync"
+project = "snapshot"

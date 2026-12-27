@@ -1,0 +1,19 @@
+[project]
+name = "poems"
+
+[use]
+steps = ["steps/"]
+
+[config]
+topics = ["sea", "sun"]
+
+[drivers.model]
+use = "drivers:EchoModel"
+
+[drivers.notes]
+use = "drivers:Notes"
+
+[tracing]
+use = "otlp"
+service_name = "poems"
+max_capture_bytes = 200
