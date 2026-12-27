@@ -7,6 +7,7 @@ import json
 import time
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError
 
 import pytest
 from skein.sdk.settings import settings_defs
@@ -237,3 +238,20 @@ def test_a_warning_without_rejected_spans_is_no_loss(
     receiver.answers = [answer(200, b'{"partialSuccess": {"errorMessage": "use gzip"}}')]
     export(receiver.url, run_dir=str(tmp_path))
     assert list(tmp_path.iterdir()) == []
+
+
+def test_an_error_answer_is_closed(
+    receiver: Any, answer: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    closed: list[int] = []
+    close = HTTPError.close
+
+    def closing(error: HTTPError) -> None:
+        closed.append(error.code)
+        close(error)
+
+    monkeypatch.setattr(HTTPError, "close", closing)
+    receiver.answers.append(answer(400))
+    with pytest.raises(SpansLost):
+        export(receiver.url)
+    assert closed == [400]

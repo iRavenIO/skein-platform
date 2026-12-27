@@ -181,6 +181,32 @@ def test_a_download_that_finds_nothing_changes_nothing(open_root: Open, tmp_path
     assert (tmp_path / "a").read_bytes() == b"before"
 
 
+def test_a_download_that_breaks_off_leaves_nothing(
+    open_root: Open, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Broken:
+        def __enter__(self) -> None: ...
+
+        def __exit__(self, *_: object) -> None: ...
+
+        def iter_chunks(self, size: int) -> Any:
+            yield b"half"
+            raise OSError("the connection broke")
+
+    root = open_root()
+    monkeypatch.setattr(root.client, "get_object", lambda **_: {"Body": Broken()})
+    (tmp_path / "a").write_bytes(b"before")
+    with pytest.raises(OSError, match="broke"):
+        root.download("run/big", tmp_path / "a")
+    assert (tmp_path / "a").read_bytes() == b"before"
+    assert [path.name for path in tmp_path.iterdir()] == ["a"]
+
+
+def test_a_probe_that_cannot_be_removed_still_answers(s3: Any, open_root: Open) -> None:
+    s3.fail("DELETE", 403, "AccessDenied")
+    assert open_root().conditional is True
+
+
 # ---- errors ----------------------------------------------------------------------------------
 
 

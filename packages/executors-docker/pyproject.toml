@@ -1,6 +1,6 @@
 [project]
 name = "skein-executors-docker"
-version = "0.1.2"
+version = "0.1.3"
 description = "Skein runs jobs as containers of Docker or Podman."
 readme = "README.md"
 license = "Apache-2.0"

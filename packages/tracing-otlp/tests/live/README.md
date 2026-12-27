@@ -16,7 +16,7 @@ SKEIN_OTLP_TEST_ENDPOINT=http://localhost:4318 \
 | Variable | Meaning |
 |---|---|
 | `SKEIN_OTLP_TEST_ENDPOINT` | the address, as in the setting `endpoint` |
-| `SKEIN_OTLP_TEST_HEADERS` | the headers, as in the setting `headers`. Take a key from Vault into the environment of this one command |
+| `SKEIN_OTLP_TEST_HEADERS` | the headers, as in the setting `headers`. Put a key into the environment of this one command only |
 
 Without the address the tests are skipped and say so. The spans have the service name `skein-live-test`. The test cannot remove them from the backend: use a project that is there for tests.
 

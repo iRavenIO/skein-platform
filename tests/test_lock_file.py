@@ -17,15 +17,17 @@ def _packages() -> list[dict[str, Any]]:
     return packages
 
 
+def _is_public(source: dict[str, Any]) -> bool:
+    if "registry" in source:
+        return str(source["registry"]) == PUBLIC_INDEX
+    if "git" in source:
+        return str(source["git"]).startswith(PUBLIC_GIT)
+    return set(source) <= {"editable", "virtual", "directory"}
+
+
 def test_every_registry_is_public_pypi() -> None:
     for package in _packages():
-        source = package["source"]
-        if "registry" in source:
-            assert source["registry"] == PUBLIC_INDEX, package["name"]
-        elif "git" in source:
-            assert source["git"].startswith(PUBLIC_GIT), package["name"]
-        else:
-            assert set(source) <= {"editable", "virtual", "directory"}, package["name"]
+        assert _is_public(package["source"]), package["name"]
 
 
 def test_every_file_comes_from_public_pypi() -> None:
@@ -41,5 +43,6 @@ def test_every_file_comes_from_public_pypi() -> None:
 
 
 def test_the_checker_rejects_a_private_mirror() -> None:
-    private = {"source": {"registry": "https://mirror.example/simple"}}
-    assert private["source"]["registry"] != PUBLIC_INDEX
+    assert not _is_public({"registry": "https://mirror.example/simple"})
+    assert not _is_public({"git": "https://git.example/team/repository"})
+    assert not _is_public({"url": "https://mirror.example/package.whl"})

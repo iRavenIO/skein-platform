@@ -8,8 +8,9 @@ The written specification of this repository. What the core expects of a package
 | [executors-docker.md](executors-docker.md) | the executor for Docker and Podman: options, the image, secrets, what happens to a container |
 | [stores-s3.md](stores-s3.md) | the store for S3: settings, the keys, stores without conditional writes, errors |
 | [tracing-otlp.md](tracing-otlp.md) | the tracer for OpenTelemetry: settings, Langfuse, what is sent, what happens when it fails |
+| [questions.md](questions.md) | questions and short answers about the packages |
 | [logo/](logo/README.md) | the logo, for a light and for a dark ground |
-| [DECISIONS.md](DECISIONS.md) | decisions made while building: question, decision, task |
+| [DECISIONS.md](DECISIONS.md) | decisions about the packages: question and decision |
 
 `scripts/new.py` adds one document for each package, named like its folder: `docs/stores-gcs.md` for `packages/stores-gcs`.
 

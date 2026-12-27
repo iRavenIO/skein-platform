@@ -16,7 +16,7 @@ SKEIN_S3_TEST_URL=http://localhost:9000 SKEIN_S3_TEST_KEY=… SKEIN_S3_TEST_SECR
 | Variable | Meaning |
 |---|---|
 | `SKEIN_S3_TEST_URL` | the endpoint, and after it a bucket and a prefix if you like: `https://s3.example.org/bucket/tests`. Without a bucket the test makes one of its own and removes it |
-| `SKEIN_S3_TEST_KEY`, `SKEIN_S3_TEST_SECRET` | the key. Take it from Vault into the environment of this one command |
+| `SKEIN_S3_TEST_KEY`, `SKEIN_S3_TEST_SECRET` | the key. Put it into the environment of this one command only |
 | `SKEIN_S3_TEST_REGION` | `us-east-1` when it is not set |
 | `SKEIN_S3_TEST_STYLE` | `path` when it is not set; `virtual` or `auto` for AWS |
 

@@ -1,6 +1,17 @@
 # Changelog
 
-A tag such as `0.1.3` is a version of the repository, with all its packages. The first public tag of this repository is `0.1.3`. The tags of older versions are in the private repository where the work began. Since 0.1.2 a package gets a new version only when it changed itself, so its version can be lower than that of the repository. Each entry names the versions of the packages.
+A tag such as `0.1.3` is a version of the repository, with all its packages. The first public tag of this repository is `0.1.3`; older versions have no public tag. Since 0.1.2 a package gets a new version only when it changed itself, so its version can be lower than that of the repository. Each entry names the versions of the packages.
+
+## 0.1.4
+
+The first version on PyPI: `skein-executors-docker` 0.1.3, `skein-stores-s3` 0.1.4 and `skein-tracing-otlp` 0.1.3.
+
+- `skein-executors-docker`: a Docker daemon that is down no longer counts as a container that is gone. A job could be taken for crashed, or started twice. The 30 seconds of silence after which a job is given up begin anew when the engine did not ask in between.
+- `skein-stores-s3`: a download that breaks off leaves no partial file. When the test object of `skein check` cannot be deleted, the check still gives its own answer.
+- `skein-tracing-otlp`: the answer of a receiver that refuses the spans is closed.
+- The page of each package lists every setting with its default, the limits, and the faults that people meet.
+- `docs/questions.md` answers the questions that people ask.
+- GitHub runs the tests on a push and on a pull request. A tag publishes the packages.
 
 ## 0.1.3
 
@@ -11,7 +22,7 @@ The new design of the pages, and `skein-core`. No package changes what it does: 
 - The logo of Skein is in `docs/logo/`. The README of the repository, of each package and of each template begins with it, then has the name, one sentence, a small flow and its real output.
 - `tests/test_readmes.py` runs the flow of each of these pages and compares the output. `tests/test_design.py` refuses a colour value, a badge, another picture, a font, and a diagram with colours of its own.
 - A package made by `scripts/new.py` gets a README in this form. The template of an executor offers the tag `far`.
-- The wiki: each entry in `Home.md` is a whole sentence, and each page says that its package is not on PyPI yet.
+- The wiki: each entry in `Home.md` is a whole sentence.
 - `docs/layout.md` has a table in place of the drawn tree.
 - The README of every package and template has the same headings in the same order, and its own install command.
 - A diagram may use two classes, `main` and `part`. The five others are gone.
@@ -39,7 +50,7 @@ On 24 December 2026, each package 0.1.1. It is tagged and not published.
 
 ## 0.1.0
 
-The first version, on 24 December 2026: `skein-executors-docker`, `skein-stores-s3` and `skein-tracing-otlp`, each 0.1.0, for Skein 0.9. It is tagged and not published. The parts for Kubernetes and the tests on a cluster are postponed. The live tests with Docker and RustFS passed with Core 0.8.2 and were not run again with 0.9.0.
+The first version, on 24 December 2026: `skein-executors-docker`, `skein-stores-s3` and `skein-tracing-otlp`, each 0.1.0, for Skein 0.9. It is tagged and not published. The live tests with Docker and RustFS passed with Core 0.8.2 and were not run again with 0.9.0.
 
 - The repository: the workspace, `make check`, a template for each kind of package, and `scripts/new.py`.
 - Every package is built for interface 1 of the core and asks for `skein>=0.9,<2`. An older core does not load it.

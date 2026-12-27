@@ -22,8 +22,6 @@ cd my-project && uv run skein image build      # then write the name that it pri
 SKEIN_DOCKER_LIVE_PROJECT=<path of my-project> uv run pytest packages/executors-docker/tests/live -m live -q -rs
 ```
 
-The packages of Skein are private, so the build needs a login: `--secret` in [the document of the command](https://github.com/iRavenIO/skein-tools/blob/main/docs/commands.md#a-login-for-private-repositories).
-
 The project has one executor instance with an `image`, and its `uv.lock` names the same `skein` as the one here. The test puts its store and the project of the tickets on top of that image. Without the variable it makes an image from `python:<version>-slim` and the installed `skein`.
 
 It takes the first of `docker` and `podman` that answers. `SKEIN_DOCKER_LIVE_COMMAND=podman` names one. When none answers, the tests are skipped and say so.

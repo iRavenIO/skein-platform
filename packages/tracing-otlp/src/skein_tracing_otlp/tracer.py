@@ -133,7 +133,8 @@ def _post(url: str, data: bytes, headers: dict[str, str], timeout: float) -> byt
             return found
     except HTTPError as error:
         kind = _Refused if error.code in NEVER else OtlpError
-        fault = f"{url} answered {error.code} {error.reason}: {_text(error)}"
+        with error:  # it holds the connection
+            fault = f"{url} answered {error.code} {error.reason}: {_text(error)}"
     except (OSError, HTTPException) as error:
         reason = error.reason if isinstance(error, URLError) else error
         fault = f"{url}: {reason or type(reason).__name__}"

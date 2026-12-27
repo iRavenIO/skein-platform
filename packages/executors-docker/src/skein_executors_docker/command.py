@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -12,6 +13,8 @@ RUN_LABEL = "skein.run"  # the id of the run
 JOB_LABEL = "skein.job"  # <run id>/<folder of the job>, as in the command of the worker
 ANSWER_S = 60.0  # the longest time for an answer
 START_S = 1800.0  # `run` also pulls an image that is not there
+# Not every "no such" means this: a daemon that is down has "connect: no such file or directory".
+_GONE = re.compile(r"no such (container|object)", re.IGNORECASE)
 
 
 class CommandError(RuntimeError):
@@ -70,7 +73,7 @@ class Command:
     def inspect(self, names: Sequence[str]) -> dict[str, Container]:
         """The containers with these names. One that does not exist is left out."""
         done = self._ask("inspect", "--type", "container", *names)
-        if done.returncode != 0 and "no such" not in done.stderr.lower():
+        if done.returncode != 0 and not is_gone(done.stderr):
             raise CommandError(_reason(done.stderr))
         try:
             found = json.loads(done.stdout or "[]")
@@ -135,6 +138,11 @@ class Command:
             raise NotInstalled(f"{self.program} is not installed, or not on the PATH") from error
         except (OSError, subprocess.SubprocessError) as error:
             raise CommandError(f"{self.program} {words[0]}: {type(error).__name__}") from error
+
+
+def is_gone(text: str) -> bool:
+    """Whether the command says that the container is not there."""
+    return _GONE.search(text) is not None
 
 
 def _reason(text: str | None) -> str:

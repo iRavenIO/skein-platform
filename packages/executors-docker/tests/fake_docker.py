@@ -12,6 +12,7 @@ FAKE_DOCKER_STATE names the folder of the state:
     containers/<name>/     config.json, state.json, out, err, and tmp, the /tmp of the container
     volumes/<name>         the volume without a name that such a container got
     down                   when it is there, no command gets an answer
+    no-socket              when it is there, no command finds the socket of the daemon
 
 It takes only the flags that it knows and checks their values as Docker does. A container gets the
 variables of its image and those of `-e`, and nothing else of the caller. It cannot give a folder
@@ -289,6 +290,9 @@ def main(flavour: str, command: str, arguments: list[str]) -> None:
         stream.write(json.dumps([command, *arguments]) + "\n")
     if (STATE / "down").exists():
         raise Refused(1, "Cannot connect to the Docker daemon. Is the docker daemon running?")
+    if (STATE / "no-socket").exists():
+        text = "dial unix /var/run/docker.sock: connect: no such file or directory"
+        raise Refused(1, text)
     if command == "run":
         run(flavour, arguments)
     elif command == "inspect" and arguments[:2] == ["--type", "container"]:

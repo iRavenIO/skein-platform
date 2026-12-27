@@ -5,6 +5,7 @@ from __future__ import annotations
 import builtins
 import time
 from collections.abc import Callable, Mapping
+from contextlib import suppress
 from pathlib import Path
 from typing import Any, TypeVar
 from uuid import uuid4
@@ -76,7 +77,8 @@ class S3Root:
         try:
             return self._request(key, again)
         finally:
-            self.delete(key)
+            with suppress(StoreError):  # an object that stays is less than a lost answer
+                self.delete(key)
 
     def get(self, key: str) -> bytes:
         name = self._name(key)
@@ -119,9 +121,15 @@ class S3Root:
 
         def fetch() -> None:
             body = self.client.get_object(Bucket=self.bucket, Key=name)["Body"]
-            with body, Path(to).open("wb") as target:
-                for block in body.iter_chunks(BLOCK):
-                    target.write(block)
+            # Beside the target and then renamed: a download that breaks off leaves nothing.
+            part = Path(to).with_name(f".skein-{uuid4().hex}.part")
+            try:
+                with body, part.open("xb") as target:
+                    for block in body.iter_chunks(BLOCK):
+                        target.write(block)
+                part.replace(to)
+            finally:
+                part.unlink(missing_ok=True)
 
         self._request(key, fetch)
 

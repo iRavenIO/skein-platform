@@ -20,7 +20,7 @@ This command of [skein-tools](https://github.com/iRavenIO/skein-tools) asks each
 | `write` | the files to write: path and content |
 | `listen` | not used yet |
 
-The shapes are the contract "Triggers" of the plan for 0.7.0; the core describes them in its docs [18](https://github.com/iRavenIO/Skein/blob/main/docs/18-interface-and-packages.md).
+The core describes the interface in its docs [18](https://github.com/iRavenIO/Skein/blob/main/docs/18-interface-and-packages.md).
 
 ## Rules
 

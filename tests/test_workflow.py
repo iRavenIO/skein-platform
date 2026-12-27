@@ -1,4 +1,4 @@
-"""The workflow on GitHub starts by hand only and runs the same checks as `make check`."""
+"""The workflows on GitHub: the tests run `make check`, and only a tag publishes."""
 
 from __future__ import annotations
 
@@ -16,11 +16,21 @@ def _load(path: Path) -> dict[str, Any]:
     return data
 
 
-def test_every_workflow_starts_by_hand_only() -> None:
-    files = [*WORKFLOWS.glob("*.yml"), *WORKFLOWS.glob("*.yaml")]
-    assert files
-    for path in files:
-        assert _load(path)["on"] == {"workflow_dispatch": ""}, path.name
+def test_only_a_tag_publishes() -> None:
+    assert set(_load(WORKFLOWS / "ci.yml")["on"]) == {
+        "push",
+        "pull_request",
+        "workflow_call",
+        "workflow_dispatch",
+    }
+    assert set(_load(WORKFLOWS / "release.yml")["on"]) == {"push"}
+    assert set(_load(WORKFLOWS / "release.yml")["on"]["push"]) == {"tags"}
+
+
+def test_nothing_is_published_before_the_tests_pass() -> None:
+    jobs = _load(WORKFLOWS / "release.yml")["jobs"]
+    assert jobs["tests"]["uses"] == "./.github/workflows/ci.yml"
+    assert "tests" in jobs["publish"]["needs"]
 
 
 def test_the_workflow_runs_make_check() -> None:

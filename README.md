@@ -59,15 +59,19 @@ The image needs the same version of Skein as the engine ([what the image needs](
 
 ## Install
 
-The packages are not on PyPI yet. A project installs each one from this repository, by its folder:
+The first release on PyPI is being prepared. Until it is there, write the address behind the name, as in `uv add "skein-stores-s3 @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/stores-s3"`.
+
+A project adds only the packages that it uses:
 
 ```console
-uv add "skein-tracing-otlp @ git+https://github.com/iRavenIO/skein-platform@0.1.3#subdirectory=packages/tracing-otlp"
+uv add skein-executors-docker     # or: pip install skein-executors-docker
+uv add skein-stores-s3
+uv add skein-tracing-otlp
 ```
 
 ## The packages
 
-The owner of a platform installs a package; a flow never names it. The core has no network code and depends only on PyYAML, so what needs more is here, one package for each part.
+A package is chosen in the settings of a project; a flow never names it. The core has no network code and depends only on PyYAML, so what needs more is here, one package for each part.
 
 | Package | Registers in | Depends on |
 |---|---|---|
@@ -75,20 +79,20 @@ The owner of a platform installs a package; a flow never names it. The core has 
 | [`skein-stores-s3`](packages/stores-s3/README.md) | `skein.stores`, scheme `s3` | the core, `skein-drivers-s3` (its client) |
 | [`skein-tracing-otlp`](packages/tracing-otlp/README.md) | `skein.tracers`, `otlp` | the core |
 
-The repository has version 0.1.3: `skein-stores-s3` 0.1.3, the other two 0.1.2. They need Skein 0.9 or later, `skein-tracing-otlp` 0.9.1 or later; `skein-stores-s3` also needs `skein-drivers-s3` 0.1.1 or later.
+The repository has version 0.1.4: `skein-stores-s3` 0.1.4, the other two 0.1.3. They need Skein 0.9 or later, `skein-tracing-otlp` 0.9.1 or later; `skein-stores-s3` also needs `skein-drivers-s3` 0.1.1 or later.
 
-**Postponed:** `skein-executors-kubernetes`, with the executor `kubernetes` and the trigger writer `kubernetes-cronjob`, and the tests on a cluster.
+There is no package for Kubernetes.
 
 ## Work on this repository
 
-You need [uv](https://docs.astral.sh/uv/), which brings Python and the core, and access to the repositories of `iRavenIO` on GitHub.
+You need [uv](https://docs.astral.sh/uv/), which brings Python and the core.
 
 ```console
 uv sync --all-extras
 make check
 ```
 
-`make check` looks at style, types, tests, interface rules and wiki pages. It needs no network, no Docker and no cluster. To add a package, read [CONTRIBUTING.md](CONTRIBUTING.md).
+`make check` checks style, types, tests, interface rules and wiki pages. It needs no network, no Docker and no cluster. To add a package, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The directories
 
@@ -100,6 +104,8 @@ make check
 | [tests/](tests/README.md) | checks of the whole repository |
 | [docs/](docs/README.md) | the layout, the decisions, the logo, and one document for each package |
 | [wiki/](wiki/Home.md) | one page for each package, written from the code by `skein docs` |
+
+Short answers to common problems: [docs/questions.md](docs/questions.md).
 
 What changed: [CHANGELOG.md](CHANGELOG.md).
 

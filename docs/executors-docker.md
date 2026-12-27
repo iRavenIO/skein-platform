@@ -84,11 +84,11 @@ With `"mounted"` a step in the container can read and change the whole project f
 
 ## The image
 
-`skein image build` of [skein-tools](https://github.com/iRavenIO/skein-tools/blob/main/docs/commands.md) makes one from the project's `uv.lock`: run it in the project, and write the name that it prints into `image`. While the packages of Skein are private, give the build a login with `--secret id=netrc,env=<variable>`; the token does not stay in the image. The live test runs with such an image. To make your own:
+`skein image build` of [skein-tools](https://github.com/iRavenIO/skein-tools/blob/main/docs/commands.md) makes one from the project's `uv.lock`: run it in the project, and write the name that it prints into `image`. The live test runs with such an image. To make your own:
 
 | It needs | Why |
 |---|---|
-| `python` on its `PATH`, with the same version of `skein` as the engine | the command of a container is `python -m skein.worker …` |
+| `python` on its `PATH`, with the same version of `skein-core` as the engine | the command of a container is `python -m skein.worker …` |
 | the packages of the project's steps and drivers | the worker imports them |
 | the package of the store's scheme, with `"sync"` | the worker opens the store |
 | with `project = "image"`: the project, and its folder in `SKEIN_PROJECT_ROOT` | the worker looks there |
@@ -152,7 +152,7 @@ On macOS and Windows the address of a container is reached from other containers
 | Command | Contract suite and flow, in the three project modes |
 |---|---|
 | the stand-in of the tests, as `docker` and as `podman` | pass |
-| Docker 29.10.1 (Docker Desktop 4.101.0, macOS, arm64) | pass, 66 tests, on 24 December 2026: with Core 0.9.2 and an image of `skein image build` whose packages came from the private repositories; with Core 0.9.1 and the image that the test makes |
+| Docker 29.10.1 (Docker Desktop 4.101.0, macOS, arm64) | pass, 66 tests, on 24 December 2026: with Core 0.9.2 and an image of `skein image build`; with Core 0.9.1 and the image that the test makes |
 | Podman | not run yet |
 
 [The live test](../packages/executors-docker/tests/live/README.md) fills the last two rows.

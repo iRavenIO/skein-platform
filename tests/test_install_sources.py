@@ -31,7 +31,7 @@ def test_the_core_comes_from_github_main() -> None:
 
 
 def test_the_s3_driver_comes_from_github_main() -> None:
-    # The S3 store uses the client of this package (design D83).
+    # The S3 store uses the client of this package.
     assert _sources()["skein-drivers-s3"] == {
         "git": GITHUB + "skein-drivers",
         "branch": "main",

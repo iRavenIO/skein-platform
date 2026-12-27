@@ -8,7 +8,7 @@ One repository, one package per folder. Each package is installed and versioned 
 | `uv.lock` | the exact version of every dependency |
 | `Makefile` | `make check`, `make fmt` |
 | `CONTRIBUTING.md` | how to add a package |
-| `.github/workflows/ci.yml` | the same checks, started by hand only |
+| `.github/workflows/` | `ci.yml` runs the same checks on a push and a pull request; `release.yml` publishes on a tag |
 | `packages/` | the packages: `executors-docker/`, `stores-s3/`, `tracing-otlp/` |
 | `templates/` | one small package that works for each kind: `executor/`, `store/`, `tracer/`, `trigger/` |
 | `scripts/new.py` | makes a package: `uv run python scripts/new.py <kind> <name>` |
@@ -26,7 +26,7 @@ One repository, one package per folder. Each package is installed and versioned 
 | `tracer` | `tracing-<name>` | `skein-tracing-<name>` | `skein_tracing_<name>` | `skein.tracers` |
 | `trigger` | `triggers-<name>` | `skein-triggers-<name>` | `skein_triggers_<name>` | `skein.triggers` |
 
-`<name>` is also the name of the entry point: the type of an executor, the scheme of a store, the name of a tracer or of a trigger writer. A package may register in a second group: `skein-executors-kubernetes`, which is postponed, would also hold the trigger writer `kubernetes-cronjob`.
+`<name>` is also the name of the entry point: the type of an executor, the scheme of a store, the name of a tracer or of a trigger writer. A package may register in a second group.
 
 ## Where dependencies come from
 
@@ -35,7 +35,7 @@ The core and the packages of Drivers come from GitHub:
 ```toml
 # pyproject.toml (workspace root)
 [tool.uv.sources]
-skein = { git = "https://github.com/iRavenIO/Skein", branch = "main" }
+skein-core = { git = "https://github.com/iRavenIO/Skein", branch = "main" }
 skein-drivers-s3 = { git = "https://github.com/iRavenIO/skein-drivers", branch = "main", subdirectory = "packages/s3" }
 ```
 
@@ -43,13 +43,13 @@ skein-drivers-s3 = { git = "https://github.com/iRavenIO/skein-drivers", branch =
 
 No source may be a path outside this repository. uv reads these sources when a project installs a package straight from GitHub (`uv add "skein-stores-s3 @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/stores-s3"`), and in that clone `../Core` does not exist (`tests/test_install_sources.py`).
 
-- To build on a newer `main` of the core or of Drivers: `uv lock --upgrade-package skein`, then `uv sync --all-extras`, then `uv run python scripts/readme.py`, which makes the outputs in the README files again.
+- To build on a newer `main` of the core or of Drivers: `uv lock --upgrade-package skein-core`, then `uv sync --all-extras`, then `uv run python scripts/readme.py`, which makes the outputs in the README files again.
 - Lock against public PyPI only: `UV_INDEX_URL=https://pypi.org/simple uv lock` (`tests/test_lock_file.py`).
 
 ## Rules
 
 - A package imports the core, its own dependencies and, where the design says so, one package of Drivers. It imports no other package of this repository (`tests/test_package_imports.py`).
-- Names from the plan's contracts are used exactly as written.
+- The names of the core's interfaces are used exactly as written.
 - Every package is built for interface 1 of the core: `SKEIN_INTERFACE = 1`, and `skein-core>=0.9,<2` in its dependencies, or a higher lower limit when it uses something newer (`skein-tracing-otlp`: 0.9.1). A package of Drivers needs a lower limit too: its first version for interface 1 (`skein-drivers-s3`: 0.1.1). `tests/test_versions.py` holds the versions and the limits.
 - `make check` uses no network, no Docker and no cluster. Each package has a fake of what it talks to and passes the core's contract suite against it.
 - A test against a real service is marked `live`; a test on the cluster is marked `cluster`. Neither is part of `make check`.

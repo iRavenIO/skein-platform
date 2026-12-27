@@ -2026,16 +2026,16 @@ wheels = [
 
 [[package]]
 name = "skein-core"
-version = "0.11.0"
-source = { git = "https://github.com/iRavenIO/Skein?branch=main#d90be761309622b3c2c1f1149ecbf0cefdcaa515" }
+version = "0.11.1"
+source = { git = "https://github.com/iRavenIO/Skein?branch=main#611c1f26cd215006238f64c07213e1f388a38bd3" }
 dependencies = [
     { name = "pyyaml" },
 ]
 
 [[package]]
 name = "skein-drivers-files"
-version = "0.3.2"
-source = { git = "https://github.com/iRavenIO/skein-drivers?subdirectory=packages%2Ffiles&branch=main#7ef5039091747b3ff9f2c01841e7c91b60fee6d0" }
+version = "0.3.3"
+source = { git = "https://github.com/iRavenIO/skein-drivers?subdirectory=packages%2Ffiles&branch=main#dad6ad31001df62aa75d01c3177010365ff88f64" }
 dependencies = [
     { name = "ijson" },
     { name = "pyyaml" },
@@ -2044,8 +2044,8 @@ dependencies = [
 
 [[package]]
 name = "skein-drivers-s3"
-version = "0.1.2"
-source = { git = "https://github.com/iRavenIO/skein-drivers?subdirectory=packages%2Fs3&branch=main#7ef5039091747b3ff9f2c01841e7c91b60fee6d0" }
+version = "0.1.3"
+source = { git = "https://github.com/iRavenIO/skein-drivers?subdirectory=packages%2Fs3&branch=main#dad6ad31001df62aa75d01c3177010365ff88f64" }
 dependencies = [
     { name = "boto3" },
     { name = "skein-core" },
@@ -2054,7 +2054,7 @@ dependencies = [
 
 [[package]]
 name = "skein-executors-docker"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "packages/executors-docker" }
 dependencies = [
     { name = "skein-core" },
@@ -2065,7 +2065,7 @@ requires-dist = [{ name = "skein-core", git = "https://github.com/iRavenIO/Skein
 
 [[package]]
 name = "skein-platform-workspace"
-version = "0.1.3"
+version = "0.1.4"
 source = { virtual = "." }
 
 [package.dev-dependencies]
@@ -2098,7 +2098,7 @@ dev = [
 
 [[package]]
 name = "skein-stores-s3"
-version = "0.1.3"
+version = "0.1.4"
 source = { editable = "packages/stores-s3" }
 dependencies = [
     { name = "boto3" },
@@ -2115,7 +2115,7 @@ requires-dist = [
 
 [[package]]
 name = "skein-tracing-otlp"
-version = "0.1.2"
+version = "0.1.3"
 source = { editable = "packages/tracing-otlp" }
 dependencies = [
     { name = "skein-core" },

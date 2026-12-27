@@ -11,11 +11,11 @@ from typing import Any
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "0.1.3"
+REPOSITORY = "0.1.4"
 VERSIONS = {
-    "executors-docker": "0.1.2",
-    "stores-s3": "0.1.3",
-    "tracing-otlp": "0.1.2",
+    "executors-docker": "0.1.3",
+    "stores-s3": "0.1.4",
+    "tracing-otlp": "0.1.3",
 }
 # What a package needs of Skein. `skein-drivers-s3` 0.1.0 is built for interface 0, which the core
 # refuses. The tracer uses `SpansLost`, which the core has since 0.9.1.

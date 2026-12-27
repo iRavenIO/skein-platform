@@ -1,4 +1,4 @@
-"""The README of the repository, of each package and of each template (PL3.2 to PL3.4, PL4.2).
+"""The README of the repository, of each package and of each template.
 
 They have one order: the logo, the name, one sentence, the smallest flow, its output, the rest. The
 flow runs here with the settings of the page, and the output on the page is the real one. What a
@@ -6,10 +6,12 @@ package talks to is the stand-in of its own tests: no network, no Docker."""
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 from collections.abc import Iterator
 from pathlib import Path
@@ -39,10 +41,11 @@ HEADINGS = [
     "The files of this flow",
     "Install",
     "Settings",
-    "Rules",
+    "What it does",
+    "Limits",
+    "Faults",
     "What is here",
     "Test it",
-    "Not finished",
     "Documents",
 ]
 
@@ -57,14 +60,11 @@ def test_the_headings_of_a_readme(page: str) -> None:
 
 
 @pytest.mark.parametrize("page", [page for page in PAGES if page.startswith("packages/")])
-def test_a_package_page_installs_the_version_of_the_repository(page: str) -> None:
-    version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
-    folder = Path(page).parent.as_posix()
-    # A tag has no leading v. The tags up to 0.1.2 have one, and stay.
-    tag = f"v{version}" if version in ("0.1.0", "0.1.1", "0.1.2") else version
-    source = f"git+https://github.com/iRavenIO/skein-platform@{tag}#subdirectory={folder}"
+def test_a_package_page_installs_from_pypi(page: str) -> None:
+    name = page_of(page).name
     text = (ROOT / page).read_text(encoding="utf-8")
-    assert f'uv add "{page_of(page).name} @ {source}"' in text
+    assert f"uv add {name}\n" in text and f"pip install {name}`" in text
+    assert not re.search(r"\]\((?!https://)", text), "PyPI finds a link only by a full address"
 
 
 @pytest.fixture
@@ -97,23 +97,43 @@ def test_the_flow_of_the_trigger_template_is_right(tmp_path: Path) -> None:
     ("old", "new", "fault"),
     [
         ("<picture>", "# hello\n<picture>", "logo"),
-        (logo("../../"), logo(""), "logo"),
+        (logo(way_up("templates/tracer/README.md")), logo(""), "logo"),
         ("```text", "Its output:\n\n```text", "after the logo"),
     ],
 )
 def test_a_readme_out_of_order_is_refused(old: str, new: str, fault: str) -> None:
     text = (ROOT / "templates/tracer/README.md").read_text(encoding="utf-8")
-    read(text, "../../")
+    up = way_up("templates/tracer/README.md")
+    read(text, up)
     with pytest.raises(ValueError, match=fault):
-        read(text.replace(old, new, 1), "../../")
+        read(text.replace(old, new, 1), up)
 
 
 def test_the_output_is_that_of_a_terminal() -> None:
     """A person sees the state first, and no line says it twice."""
     text = (ROOT / "templates/tracer/README.md").read_text(encoding="utf-8")
-    output = read(text, "../../").output
+    output = read(text, way_up("templates/tracer/README.md")).output
     assert "\nok       line 3  " in output and "Run passed (exit status 0)" not in output
     assert "\x1b" not in output and "\r" not in output
+
+
+def test_a_command_with_no_end_is_ended_with_its_children(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(readme, "COMMAND_S", 1.0, raising=False)
+    command = ["/bin/sh", "-c", "sleep 30 & echo $! > child; wait"]
+    with pytest.raises(ValueError, match="no end after 1 s"):
+        readme.terminal(command, tmp_path, dict(os.environ))
+    child = int((tmp_path / "child").read_text())
+    end = time.monotonic() + 5
+    while time.monotonic() < end:
+        try:
+            os.kill(child, 0)
+        except ProcessLookupError:
+            return
+        time.sleep(0.05)
+    os.kill(child, 9)
+    pytest.fail("the child lives on")
 
 
 def test_the_date_of_a_run_is_another_one_each_time() -> None:

@@ -1,6 +1,6 @@
 [project]
 name = "skein-stores-s3"
-version = "0.1.3"
+version = "0.1.4"
 description = "Skein keeps its runs in an S3 bucket."
 readme = "README.md"
 license = "Apache-2.0"

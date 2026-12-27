@@ -18,8 +18,6 @@ service_name = "pet-shop"
 
 What is sent, the address and the headers for Langfuse, and what happens when the receiver fails: [docs/tracing-otlp.md](../docs/tracing-otlp.md).
 
-The package is not on PyPI yet. [Install it from this repository](../README.md#install).
-
 ## Use
 
 ```toml
@@ -27,7 +25,7 @@ The package is not on PyPI yet. [Install it from this repository](../README.md#i
 use = "otlp"
 ```
 
-Install: `uv add "skein-tracing-otlp @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/tracing-otlp"`
+Install: `uv add skein-tracing-otlp`
 
 ## Settings
 

@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/logo/skein-white.svg">
-  <img src="../../docs/logo/skein-ink.svg" alt="Skein" width="168">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-white.svg">
+  <img src="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-ink.svg" alt="Skein" width="168">
 </picture>
 
 # skein-triggers-example
@@ -30,7 +30,7 @@ The flow needs no other file. `skein lint` shows that the core can load the pack
 The package is needed where someone writes the files of the platform:
 
 ```console
-uv add "skein-triggers-example @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/triggers-example"
+uv add skein-triggers-example
 ```
 
 Then `skein trigger init` of [skein-tools](https://github.com/iRavenIO/skein-tools) asks each installed writer which `START` lines it accepts, and writes the files that it gives back.
@@ -39,17 +39,25 @@ Then `skein trigger init` of [skein-tools](https://github.com/iRavenIO/skein-too
 
 A trigger writer has no settings.
 
-## Rules
+## What it does
 
 - `write` gives the files back. It writes nothing to the disk itself.
 - The same flows give the same files: no date, no absolute path.
+
+## Limits
+
+- It accepts no `START` line until `accepts` and `write` are written.
+
+## Faults
+
+`skein trigger init` writes no file for this writer until it accepts a line.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| [src/skein_triggers_example/](src/skein_triggers_example/README.md) | the code |
-| [tests/](tests/README.md) | the tests, without network |
+| [src/skein_triggers_example/](https://github.com/iRavenIO/skein-platform/blob/main/packages/triggers-example/src/skein_triggers_example/README.md) | the code |
+| [tests/](https://github.com/iRavenIO/skein-platform/blob/main/packages/triggers-example/tests/README.md) | the tests, without network |
 
 It is registered as `example` in the entry point group `skein.triggers`. It depends on the core, and on no other package of this repository.
 
@@ -60,10 +68,6 @@ uv run pytest templates/trigger -q                   # no network
 uv run python scripts/readme.py templates/trigger    # the output of this page
 ```
 
-## Not finished
-
-- It accepts no `START` line until `accepts` and `write` are written.
-
 ## Documents
 
-[docs/triggers-example.md](../../docs/triggers-example.md) explains the writer in full. [trigger-example](../../wiki/trigger-example.md) is its generated page.
+[docs/triggers-example.md](https://github.com/iRavenIO/skein-platform/blob/main/docs/triggers-example.md) explains the writer in full. [trigger-example](https://github.com/iRavenIO/skein-platform/blob/main/wiki/trigger-example.md) is its generated page.

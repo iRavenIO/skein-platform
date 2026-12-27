@@ -28,6 +28,7 @@ from skein_executors_docker.command import (
     CommandError,
     Container,
     NotInstalled,
+    is_gone,
 )
 from skein_executors_docker.options import Options, check_tag
 
@@ -79,6 +80,7 @@ class DockerExecutor(BaseExecutor):
         self.command = Command(self.options.command)
         self.handles: dict[str, ContainerHandle] = {}
         self.silent_since: float | None = None
+        self.failed_at = 0.0  # when the command last failed to answer
 
     def prepare(self, run: RunInfo) -> None:
         super().prepare(run)
@@ -211,10 +213,14 @@ class DockerExecutor(BaseExecutor):
 
     def _look(self, handles: Sequence[ContainerHandle]) -> None:
         """Ask for all of these at once, and finish the first that is over."""
+        asked = time.monotonic()
         try:
             there = self.command.inspect([handle.name for handle in handles])
         except CommandError as error:
-            now = time.monotonic()
+            # A long time in which nothing was asked is not a long silence.
+            if asked - self.failed_at > max(SILENCE_S, 2 * POLL_S[1]):
+                self.silent_since = None
+            now = self.failed_at = time.monotonic()
             self.silent_since = self.silent_since or now
             if now - self.silent_since >= SILENCE_S:
                 text = f"{self.options.command} does not answer, so nothing is known of the "
@@ -263,7 +269,7 @@ class DockerExecutor(BaseExecutor):
         try:
             self.command.remove(handle.name)
         except CommandError as error:
-            if "no such" not in str(error).lower():
+            if not is_gone(str(error)):
                 text = f"{result.message}; the container {handle.name} may still run: {error}"
                 result = Result(1, reason=result.reason, message=text)
         self._finish(handle, result)

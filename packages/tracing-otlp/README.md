@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/logo/skein-white.svg">
-  <img src="../../docs/logo/skein-ink.svg" alt="Skein" width="168">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-white.svg">
+  <img src="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-ink.svg" alt="Skein" width="168">
 </picture>
 
 # skein-tracing-otlp
@@ -46,32 +46,57 @@ In `tracing.json`, `failed`, `unsent` and `lost` are 0: the receiver took every 
 The package is needed where the engine runs:
 
 ```console
-uv add "skein-tracing-otlp @ git+https://github.com/iRavenIO/skein-platform@0.1.3#subdirectory=packages/tracing-otlp"
+uv add skein-tracing-otlp
 ```
 
-You also need a receiver that takes OTLP as JSON over HTTP.
+or `pip install skein-tracing-otlp`. You also need a receiver that takes OTLP as JSON over HTTP.
 
 ## Settings
 
-Headers with a key come from the environment, in `SKEIN_SERVICES__TRACING__HEADERS`. All settings: [the table](../../docs/tracing-otlp.md#settings). The address for Langfuse: [Langfuse](../../docs/tracing-otlp.md#langfuse).
+In the table `[tracing]`:
 
-## Rules
+| Setting | Meaning | Default |
+|---|---|---|
+| `endpoint` | the address of the receiver. `/v1/traces` is added when it is not at the end. A user, a query or a fragment in it is refused | none: it must be there |
+| `headers` | headers for each request, `name=value` with commas between them; a secret, only from `SKEIN_SERVICES__TRACING__HEADERS` | none |
+| `timeout` | seconds to wait for the receiver | 5 |
+| `service_name` | `service.name` of the spans | `skein` |
 
-- The core has masked the attributes. The tracer adds nothing that the core has not seen.
-- It raises when a batch was not taken. The core's exporter tries again; the tracer does not.
-- It raises the core's `SpansLost` only for an answer that would be the same the next time. Those spans do not come again.
-- No value of a header is in an error.
+`use` and `max_capture_bytes` in the same table belong to the core. The address for [Langfuse](https://github.com/iRavenIO/skein-platform/blob/main/docs/tracing-otlp.md#langfuse) is in the document.
+
+## What it does
+
+`export` gets the finished spans from the core and sends them in requests of at most 500. It raises when a batch was not taken, and the core's exporter tries again. For the answers 400, 413 and 422, and for spans that the receiver rejects, it raises the core's `SpansLost`: those do not come again. A run never fails for its trace. The core has masked the attributes, and no value of a header is in an error.
+
+## Limits
+
+- OTLP as JSON over HTTP only: no gRPC, no protobuf, no compression.
+- A redirect is not followed, so that the headers do not reach another host.
+- It has not been run with a real collector or with Langfuse.
+
+## Faults
+
+| Message or sign | What to do |
+|---|---|
+| `endpoint must be an address such as http://localhost:4318` | give `http` or `https` and a host |
+| `headers: entry 1 is not name=value` | correct the variable; write a comma in a value as `%2C` |
+| `… answered 401 …` | check the key in the headers |
+| `… spans were lost: …` | read the reason; for 413 lower `max_capture_bytes` |
+
+`tracing.json` in the run folder has the last error and the number of lost spans.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| [src/skein_tracing_otlp/](src/skein_tracing_otlp/README.md) | the code |
-| [tests/](tests/README.md) | the tests, with a receiver of their own |
+| [src/skein_tracing_otlp/](https://github.com/iRavenIO/skein-platform/blob/main/packages/tracing-otlp/src/skein_tracing_otlp/README.md) | the code |
+| [tests/](https://github.com/iRavenIO/skein-platform/blob/main/packages/tracing-otlp/tests/README.md) | the tests, with a receiver of their own |
 
-It is registered as `otlp` in the entry point group `skein.tracers`. It depends on the core and the standard library, and on no other package of this repository.
+It is registered as `otlp` in the entry point group `skein.tracers`. It depends on the core and the standard library.
 
 ## Test it
+
+In a clone of the repository:
 
 ```console
 uv run pytest packages/tracing-otlp -q                          # no network
@@ -79,10 +104,6 @@ uv run pytest packages/tracing-otlp/tests/live -m live -q -rs   # with a real re
 uv run python scripts/readme.py packages/tracing-otlp           # the flow of this page
 ```
 
-## Not finished
-
-- It has not run with a real collector or with Langfuse yet. [The live test](tests/live/README.md) is written for that.
-
 ## Documents
 
-[docs/tracing-otlp.md](../../docs/tracing-otlp.md) explains the tracer in full. [tracer-otlp](../../wiki/tracer-otlp.md) is its generated page.
+[docs/tracing-otlp.md](https://github.com/iRavenIO/skein-platform/blob/main/docs/tracing-otlp.md) explains the tracer in full. [tracer-otlp](https://github.com/iRavenIO/skein-platform/blob/main/wiki/tracer-otlp.md) is its generated page.

@@ -1,4 +1,4 @@
-"""`scripts/new.py <kind> <name>` makes a package that passes its own tests (P0.1)."""
+"""`scripts/new.py <kind> <name>` makes a package that passes its own tests."""
 
 from __future__ import annotations
 

@@ -4,7 +4,7 @@ A copy of [`examples/remote_store`](https://github.com/iRavenIO/Skein/tree/main/
 
 The files are the same as in the core. The live test writes the address of its bucket into its own copy of `skein.toml`, which is the only change that the example asks for with a real store.
 
-When the example of the core changes, copy it again:
+When the example of the core changes, copy it again from a clone of Skein beside this repository:
 
 ```console
 for f in skein.toml flows/count-words.skein steps/words.py data/poem.txt; do

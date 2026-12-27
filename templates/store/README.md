@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/logo/skein-white.svg">
-  <img src="../../docs/logo/skein-ink.svg" alt="Skein" width="168">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-white.svg">
+  <img src="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-ink.svg" alt="Skein" width="168">
 </picture>
 
 # skein-stores-example
@@ -50,25 +50,33 @@ url = "example:///srv/skein"
 The package is needed on every machine that starts, runs or shows a run:
 
 ```console
-uv add "skein-stores-example @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/stores-example"
+uv add skein-stores-example
 ```
 
 ## Settings
 
 The store has no settings yet. The URL says everything.
 
-## Rules
+## What it does
 
 - The store only moves bytes. The core owns the local folder and the order of the writes.
 - `get` raises `KeyError` when there is no such object; `delete` does not. Any other failure is a `StoreError`, without a secret in its text.
 - Say `conditional = True` only when two writers cannot both succeed.
 
+## Limits
+
+- The objects are files in a folder, so another machine must see the same folder.
+
+## Faults
+
+A `StoreError` names the object and the reason: check that the folder of the URL can be written.
+
 ## What is here
 
 | Path | What it is |
 |---|---|
-| [src/skein_stores_example/](src/skein_stores_example/README.md) | the code |
-| [tests/](tests/README.md) | the tests, without network |
+| [src/skein_stores_example/](https://github.com/iRavenIO/skein-platform/blob/main/packages/stores-example/src/skein_stores_example/README.md) | the code |
+| [tests/](https://github.com/iRavenIO/skein-platform/blob/main/packages/stores-example/tests/README.md) | the tests, without network |
 
 It is registered as `example` in the entry point group `skein.stores`. It depends on the core, and on no other package of this repository.
 
@@ -79,10 +87,6 @@ uv run pytest templates/store -q                   # no network
 uv run python scripts/readme.py templates/store    # the flow of this page
 ```
 
-## Not finished
-
-- The objects are still files in a folder, so the other machine must see the same folder.
-
 ## Documents
 
-[docs/stores-example.md](../../docs/stores-example.md) explains the store in full. [store-example](../../wiki/store-example.md) is its generated page.
+[docs/stores-example.md](https://github.com/iRavenIO/skein-platform/blob/main/docs/stores-example.md) explains the store in full. [store-example](https://github.com/iRavenIO/skein-platform/blob/main/wiki/store-example.md) is its generated page.

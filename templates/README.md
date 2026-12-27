@@ -19,7 +19,7 @@ uv run python scripts/new.py executor docker
 
 - The word `example`, in any form, stands for the name of the new package. Do not use it for anything else inside a template.
 - The README of a template begins like that of every package: the logo, the name, one sentence, a flow, its output. When the output changes, `scripts/readme.py` writes it again.
-- The links to `docs/` and `wiki/` in a template's README are those of a copy. In the template they lead nowhere. The logo is found from both places.
+- The links in a template's README are those of a copy, so in the template they lead nowhere. They are full addresses, because the README of a package is its page on PyPI.
 - A template is not a member of the workspace and is never published.
 
 ## Test

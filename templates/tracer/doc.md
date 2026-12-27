@@ -21,7 +21,7 @@ A setting is a field of `Config` in the class. A secret is declared with `settin
 |---|---|
 | `export` | gets a batch of finished spans and the tracer's settings |
 
-The shapes are the contract "Tracers" of the plan for 0.7.0; the core describes them in its docs [17](https://github.com/iRavenIO/Skein/blob/main/docs/17-settings-and-services.md).
+The core describes the interface in its docs [17](https://github.com/iRavenIO/Skein/blob/main/docs/17-settings-and-services.md).
 
 ## Rules
 

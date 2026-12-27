@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="../../docs/logo/skein-white.svg">
-  <img src="../../docs/logo/skein-ink.svg" alt="Skein" width="168">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-white.svg">
+  <img src="https://raw.githubusercontent.com/iRavenIO/skein-platform/main/docs/logo/skein-ink.svg" alt="Skein" width="168">
 </picture>
 
 # skein-tracing-example
@@ -46,24 +46,32 @@ The four spans are the run, its branch, the line and the attempt.
 The package is needed where the engine runs:
 
 ```console
-uv add "skein-tracing-example @ git+https://github.com/iRavenIO/skein-platform#subdirectory=packages/tracing-example"
+uv add skein-tracing-example
 ```
 
 ## Settings
 
 `path` is the only setting: the file that gets the spans.
 
-## Rules
+## What it does
 
 - The core has masked the attributes. Add nothing that it has not seen.
 - Raise when a batch cannot be sent. The core's exporter tries again; the tracer does not.
+
+## Limits
+
+- The spans go to a file, not to a backend.
+
+## Faults
+
+No file of spans: check `use` and `path` in `[tracing]`.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| [src/skein_tracing_example/](src/skein_tracing_example/README.md) | the code |
-| [tests/](tests/README.md) | the tests, without network |
+| [src/skein_tracing_example/](https://github.com/iRavenIO/skein-platform/blob/main/packages/tracing-example/src/skein_tracing_example/README.md) | the code |
+| [tests/](https://github.com/iRavenIO/skein-platform/blob/main/packages/tracing-example/tests/README.md) | the tests, without network |
 
 It is registered as `example` in the entry point group `skein.tracers`. It depends on the core, and on no other package of this repository.
 
@@ -74,10 +82,6 @@ uv run pytest templates/tracer -q                   # no network
 uv run python scripts/readme.py templates/tracer    # the flow of this page
 ```
 
-## Not finished
-
-- The spans still go to a file, not to a backend.
-
 ## Documents
 
-[docs/tracing-example.md](../../docs/tracing-example.md) explains the tracer in full. [tracer-example](../../wiki/tracer-example.md) is its generated page.
+[docs/tracing-example.md](https://github.com/iRavenIO/skein-platform/blob/main/docs/tracing-example.md) explains the tracer in full. [tracer-example](https://github.com/iRavenIO/skein-platform/blob/main/wiki/tracer-example.md) is its generated page.

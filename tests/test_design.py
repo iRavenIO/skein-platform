@@ -1,7 +1,6 @@
-"""The look of the pages: the logo is the one of the design, and nothing else has a colour
-(PL3.1, PL4.1).
+"""The look of the pages: the logo is the one of the design, and nothing else has a colour.
 
-The rules are in the workspace, in docs/design-use.md. A page has no picture but the logo. A
+A page has no picture but the logo. A
 diagram is Mermaid, with the class lines below and no other colour."""
 
 from __future__ import annotations
@@ -12,7 +11,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from readme import logo
+from readme import logo, way_up
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT.parent / "design" / "iraven" / "logo"
@@ -64,7 +63,7 @@ def problems_of_a_diagram(text: str) -> list[str]:
 def problems_of_a_page(text: str) -> list[str]:
     diagrams = MERMAID.findall(text)
     text = CODE.sub("", text)
-    for up in ("", "../../"):
+    for up in ("", "../../", way_up("packages/x/README.md")):
         text = text.replace(logo(up), "")
     found = [
         f"page: {word}"

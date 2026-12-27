@@ -17,6 +17,7 @@ import os
 import re
 import select
 import shlex
+import signal
 import struct
 import subprocess
 import sys
@@ -25,7 +26,7 @@ import termios
 import time
 import tomllib
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -56,12 +57,14 @@ TOOK = re.compile(
 )
 SECONDS = re.compile(r"\d+\.\d s")
 COLUMNS = 80  # of the terminal that the commands run in
+COMMAND_S = 300.0  # how long one command may take
 HOME = "/tmp/hello"  # the folder of the project, on every page
+RAW = "https://raw.githubusercontent.com/iRavenIO/skein-platform/main/"
 ELSEWHERE = "# on another machine"  # a second folder with the same project and no runs
 
 
 def logo(up: str) -> str:
-    """The logo element of a page. `up` is the way from its folder to that of the repository."""
+    """The logo element of a page. `up` is what `way_up` gives."""
     return (
         "<picture>\n"
         '  <source media="(prefers-color-scheme: dark)" '
@@ -149,16 +152,21 @@ def terminal(command: list[str], cwd: Path, env: dict[str, str]) -> tuple[int, s
     env = {name: value for name, value in env.items() if name not in hidden}
     env |= {"NO_COLOR": "1", "TERM": "dumb", "PYTHONIOENCODING": "utf-8"}
     shown = bytearray()
-    end = time.monotonic() + 300
+    end = time.monotonic() + COMMAND_S
     with subprocess.Popen(
-        command, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=slave, stderr=slave
+        command,
+        cwd=cwd,
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=slave,
+        stderr=slave,
+        start_new_session=True,  # so that its children can be ended with it
     ) as process:
         os.close(slave)
         try:
             while True:
                 if not select.select([master], [], [], max(0.0, end - time.monotonic()))[0]:
-                    process.kill()
-                    raise ValueError(f"no end after 300 s: {shlex.join(command)}")
+                    raise ValueError(f"no end after {COMMAND_S:g} s: {shlex.join(command)}")
                 try:
                     block = os.read(master, 65536)
                 except OSError:  # Linux says so when the last writer has gone
@@ -166,6 +174,10 @@ def terminal(command: list[str], cwd: Path, env: dict[str, str]) -> tuple[int, s
                 if not block:
                     break
                 shown += block
+        except BaseException:  # no end in time, or this script was interrupted
+            with suppress(ProcessLookupError, PermissionError):
+                os.killpg(process.pid, signal.SIGKILL)
+            raise
         finally:
             os.close(master)
     return process.returncode, screen(shown.decode("utf-8"))
@@ -258,7 +270,9 @@ def same(text: str) -> str:
 
 
 def way_up(page: str) -> str:
-    return "../" * page.count("/")
+    """What stands before a path from the root. The page of a package is also its page on PyPI,
+    which finds a picture only by a full address."""
+    return RAW if "/" in page else ""
 
 
 def write_again(page: str) -> bool:

@@ -212,6 +212,20 @@ def test_find_says_when_it_cannot_know(bench: Any, docker: Any) -> None:
         bench.executor().find(f"{bench.info.run_id}/1/run/1")
 
 
+def test_a_socket_that_is_not_there_is_not_a_container_that_is_gone(
+    bench: Any, docker: Any
+) -> None:
+    """The error has "no such file or directory", and the job may still run."""
+    executor = bench.executor()
+    handle = executor.submit(bench.job(Sleep, seconds=1.0))
+    docker.switch("no-socket")
+    with pytest.raises(RuntimeError, match="no such file or directory"):
+        bench.executor().find(handle.job_id)
+    assert executor.wait_any([handle], 0.3) is None
+    docker.switch("no-socket", on=False)
+    assert executor.wait(handle).code == 0
+
+
 def test_a_job_that_ended_while_no_engine_ran(bench: Any, docker: Any) -> None:
     job = bench.job(Vanish)
     handle = bench.executor().submit(job)
@@ -277,3 +291,18 @@ def test_ctrl_c_does_not_reach_the_command(bench: Any, docker: Any) -> None:
     program.chmod(0o755)
     result = bench.executor(command=str(program)).submit(bench.job(Speak, text="a")).result
     assert "True" in result.message
+
+
+def test_two_failures_far_apart_are_no_long_silence(
+    bench: Any, docker: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(module, "SILENCE_S", 0.3)
+    monkeypatch.setattr(module, "POLL_S", (0.01, 0.05))
+    executor = bench.executor()
+    handle = executor.submit(bench.job(Sleep, seconds=60.0))
+    docker.switch("down")
+    assert executor.wait_any([handle], 0) is None
+    time.sleep(0.5)  # nobody asks in this time, so nothing is known of it
+    assert executor.wait_any([handle], 0) is None
+    docker.switch("down", on=False)
+    executor.cancel(handle)

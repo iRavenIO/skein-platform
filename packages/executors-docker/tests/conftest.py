@@ -76,7 +76,7 @@ class FakeDocker:
         (self.state / "images.json").write_text(json.dumps(images))
 
     def switch(self, name: str, on: bool = True) -> None:
-        """`down`, `lose-the-answer`, `out-of-memory` or `no-address`."""
+        """`down`, `no-socket`, `lose-the-answer`, `out-of-memory` or `no-address`."""
         (self.state / name).touch() if on else (self.state / name).unlink()
 
     def calls(self, command: str | None = None) -> list[list[str]]:
