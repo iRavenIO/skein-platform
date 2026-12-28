@@ -55,6 +55,11 @@ class Otlp:
         )
         timeout: float = setting(5.0, doc="Seconds to wait for the receiver.")
         service_name: str = setting("skein", doc="The service.name of the spans.")
+        span_names: str = setting(
+            "name",
+            doc='The names of the spans: "name" says what ran, such as model.complete; "kind" '
+            "gives skein.run, skein.line and so on.",
+        )
 
     def export(self, spans: Sequence[Span], settings: Mapping[str, Any]) -> None:
         names = {field.name for field in fields(self.Config)}
@@ -62,12 +67,14 @@ class Otlp:
         url, headers = traces_url(config.endpoint), read_headers(config.headers or "")
         if not 0 < config.timeout < float("inf"):
             raise ValueError("timeout must be a number of seconds above 0")
+        if config.span_names not in ("name", "kind"):
+            raise ValueError('span_names must be "name" or "kind"')
         run_id = Path(settings["run_dir"]).name
         scope = {"name": "skein-tracing-otlp", "version": VERSION}
         lost, reason = 0, ""
         for start in range(0, len(spans), BATCH):
             batch = spans[start : start + BATCH]
-            body = request(batch, config.service_name, run_id, scope)
+            body = request(batch, config.service_name, run_id, scope, config.span_names)
             # Half of a surrogate pair cannot be sent; it becomes a question mark.
             data = json.dumps(body, ensure_ascii=False).encode(errors="replace")
             try:

@@ -14,21 +14,33 @@ OK, ERROR = 1, 2  # `StatusCode`
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 PROMPT = ("gen_ai.content.prompt", "gen_ai.prompt")  # the name of the event, and its attribute
 COMPLETION = ("gen_ai.content.completion", "gen_ai.completion")
+OPERATIONS = {"complete": "chat", "structured": "chat", "embed": "embeddings"}  # of `Model`
 
 
 def request(
-    spans: Sequence[Span], service_name: str, run_id: str, scope: dict[str, str]
+    spans: Sequence[Span],
+    service_name: str,
+    run_id: str,
+    scope: dict[str, str],
+    span_names: str = "name",
 ) -> dict[str, Any]:
     """The body of one `ExportTraceServiceRequest`: one resource, that of the run."""
     resource = {"service.name": service_name, "skein.run_id": run_id}
-    found = [{"scope": scope, "spans": [_span(span) for span in spans]}]
+    made = [_span(span, run_id, span_names) for span in spans]
+    found = [{"scope": scope, "spans": made}]
     return {
         "resourceSpans": [{"resource": {"attributes": _attributes(resource)}, "scopeSpans": found}]
     }
 
 
-def _span(span: Span) -> dict[str, Any]:
-    given = {"skein.name": span.name, **span.attributes}
+def _span(span: Span, run_id: str, span_names: str) -> dict[str, Any]:
+    given = {"skein.name": span.name, "skein.kind": span.kind, **span.attributes}
+    if span.kind == "run":
+        given["gen_ai.operation.name"] = "invoke_workflow"
+        given["gen_ai.agent.name"] = span.name
+        given["session.id"] = run_id
+    if span.status != "ok":
+        given["error.type"] = _error_type(span)
     start, end = _nanos(span.start), _nanos(span.end)
     events: list[dict[str, Any]] = []
     if span.kind == "call" and _is_model(given):
@@ -39,7 +51,7 @@ def _span(span: Span) -> dict[str, Any]:
     made: dict[str, Any] = {
         "traceId": span.trace_id,
         "spanId": span.span_id,
-        "name": f"skein.{span.kind}",
+        "name": f"skein.{span.kind}" if span_names == "kind" else span.name,
         "kind": CLIENT if span.kind in ("call", "retry") else INTERNAL,
         "startTimeUnixNano": start,
         "endTimeUnixNano": end,
@@ -66,11 +78,20 @@ def _status(span: Span) -> dict[str, Any]:
     return {"code": ERROR, "message": why} if why else {"code": ERROR}
 
 
+def _error_type(span: Span) -> str:
+    """The reason or the kind of the error, never a message; `_OTHER` when there is none."""
+    names = ("skein.reason", "skein.error_kind", "skein.failure_reason")
+    return next((str(span.attributes[n]) for n in names if span.attributes.get(n)), "_OTHER")
+
+
 def _is_model(given: dict[str, Any]) -> bool:
     """Whether the call is one of the contract `Model`. A call that tells its tokens, such as one
     of a decision service, is one too."""
-    contract = str(given.get("skein.contract") or "")
-    return contract.rpartition(":")[2] == "Model" or "skein.input_tokens" in given
+    return _has_contract_model(given) or "skein.input_tokens" in given
+
+
+def _has_contract_model(given: dict[str, Any]) -> bool:
+    return str(given.get("skein.contract") or "").rpartition(":")[2] == "Model"
 
 
 def _gen_ai(given: dict[str, Any]) -> dict[str, Any]:
@@ -79,7 +100,9 @@ def _gen_ai(given: dict[str, Any]) -> dict[str, Any]:
     # `skein_drivers_model.openai:OpenAIModel` is `openai`; a profile names a compatible server.
     name = str(given.get("skein.driver") or "").rpartition(":")[2]
     system = settings.get("profile") or name.removesuffix("Model").lower()
+    capability = str(given.get("skein.capability") or "")
     found = {
+        "gen_ai.operation.name": OPERATIONS.get(capability) if _has_contract_model(given) else None,
         "gen_ai.system": system if name.endswith("Model") else None,
         "gen_ai.request.model": settings.get("model"),
         "gen_ai.usage.input_tokens": given.get("skein.input_tokens"),

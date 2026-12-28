@@ -24,6 +24,7 @@ service_name = "pet-shop"
 | `headers` | headers for each request, a secret | none |
 | `timeout` | seconds to wait for the receiver | 5 |
 | `service_name` | `service.name` of the spans | `skein` |
+| `span_names` | `name`: a span is named after what ran. `kind`: the names `skein.run`, `skein.line` and so on, for a dashboard that is built on them. Any other value is an error | `name` |
 
 `use` and `max_capture_bytes` in the same table belong to the core. Keep `timeout` below 8: after the end of a run the core sends what is left for 8 seconds.
 
@@ -47,22 +48,60 @@ export SKEIN_SERVICES__TRACING__HEADERS="Authorization=Basic $(printf '%s' "$LAN
 
 For a Langfuse of your own, or another region, only the host differs. This is what [Langfuse documents](https://langfuse.com/integrations/native/opentelemetry/migration-to-v4); it has not been tried yet, and neither has how Langfuse shows the prompt and the answer.
 
+## Odin
+
+Saga is the trace service of Odin. The endpoint has the path `/saga/v1/otlp`:
+
+```toml
+[tracing]
+use = "otlp"
+endpoint = "https://<your Odin>/saga/v1/otlp"
+```
+
+The key needs the scope `saga.ingest`:
+
+```console
+export SKEIN_SERVICES__TRACING__HEADERS="Authorization=Bearer $SAGA_KEY"
+```
+
+Saga keeps only the attributes that it knows from OpenTelemetry. **All `skein.*` attributes are dropped**, so the name of a span is what says which line or call it was. Saga keeps:
+
+- the name, the times, the status and the place of a span in its trace;
+- the model, the provider, the session and the number of tokens;
+- `gen_ai.operation.name`, `gen_ai.agent.name`, `error.type` and `service.name`;
+- the prompt and the answer, when Saga is set to keep content.
+
+This was not tried against a running Odin. On 28 December 2026 the spans of a run with fake calls, in the form of version 0.1.3 of this package, went through the reader of Saga 0.6.2, and none was refused.
+
 ## What is sent
 
 One request holds at most 500 spans and one resource, that of the run, with `service.name` and `skein.run_id`.
 
-| Span | Name | Kind |
-|---|---|---|
-| the run | `skein.run` | internal |
-| a branch | `skein.branch` | internal |
-| a line | `skein.line` | internal |
-| an attempt | `skein.attempt` | internal |
-| a driver call | `skein.call` | client |
-| a retry of that call | `skein.retry` | client |
+| Span | Name, for example | With `span_names = "kind"` | Kind |
+|---|---|---|---|
+| the run | the flow: `poems` | `skein.run` | internal |
+| a branch | the scenario, with the number of its pass: `Write one 2`; the first branch is `root` | `skein.branch` | internal |
+| a line | the step, or the called scenario: `write`, `RUN Write one` | `skein.line` | internal |
+| an attempt | the phase and its number: `run 1` | `skein.attempt` | internal |
+| a driver call | the binding and the capability: `model.complete` | `skein.call` | client |
+| a retry of that call | the number of the try: `try 2` | `skein.retry` | client |
 
-- The name that the core gives, such as `model.complete` or `run 1`, is the attribute `skein.name`. The attributes of the core keep their names, all with `skein.` in front.
+- A name is made of names from the source of the project, never of the text of a line or of an input. The core masks the secrets in a name, as in an attribute. As everywhere, a secret of fewer than 4 characters is not masked.
+- The attribute `skein.kind` has the kind (`run`, `line` and so on) and `skein.name` has the name, with either setting. The attributes of the core keep their names, all with `skein.` in front.
 - Text, numbers, truth values and lists of one simple type go as they are. Anything else, such as `skein.settings`, goes as its JSON text.
-- A span that failed has the status `error`, with the message, the reason or the kind of the error.
+- A span that failed has the status `error`, with the message, the reason or the kind of the error. It also has [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.46.0/docs/registry/attributes/error.md): the reason or the kind of the error, or `_OTHER` when there is none.
+
+### The run
+
+| Attribute | Value |
+|---|---|
+| `gen_ai.operation.name` | `invoke_workflow` |
+| `gen_ai.agent.name` | the name of the flow |
+| `session.id` | the id of the run |
+
+The conventions for generative AI [name a workflow with `gen_ai.agent.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/gen-ai-agent-spans.md); their version 0.1.0 [removed `gen_ai.workflow.name`](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/CHANGELOG.md).
+
+A [session](https://github.com/open-telemetry/semantic-conventions/blob/v1.46.0/docs/general/session.md) is the time of all activities of an application, with an id of its own. The conventions describe it for client applications, and [keep it in their client-side repository](https://github.com/open-telemetry/semantic-conventions-client-side/blob/main/docs/attributes/session.md). Skein takes a run as one session: it keeps its id when it is resumed, and a rerun is a new one. `gen_ai.conversation.id` is not used, since a run is no conversation.
 
 ### Calls of a model
 
@@ -70,6 +109,7 @@ They also have the attributes that OpenTelemetry names for them:
 
 | Attribute | From |
 |---|---|
+| `gen_ai.operation.name` | [the word of OpenTelemetry](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/docs/gen-ai/gen-ai-spans.md) for the capability of the contract `Model`: `chat` for `complete` and `structured`, `embeddings` for `embed`. Left out for any other |
 | `gen_ai.system` | the setting `profile`, or else the driver: `OpenAIModel` is `openai`. Left out for a class that does not say it |
 | `gen_ai.request.model` | the setting `model` |
 | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | what the driver told |

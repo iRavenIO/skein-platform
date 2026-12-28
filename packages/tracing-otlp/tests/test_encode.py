@@ -41,6 +41,14 @@ def send(receiver: Any) -> Any:
 
 def test_the_names_and_the_kinds(send: Any, values: Any) -> None:
     found = send(*(span(kind, number=n) for n, kind in enumerate(SPAN_KINDS, 1)))
+    assert [(s["name"], values(s)["skein.kind"]) for s in found] == [
+        ("the name", kind) for kind in SPAN_KINDS
+    ]
+
+
+def test_the_names_by_kind(send: Any, values: Any) -> None:
+    spans = (span(kind, number=n) for n, kind in enumerate(SPAN_KINDS, 1))
+    found = send(*spans, span_names="kind")
     assert [(s["name"], s["kind"]) for s in found] == [
         ("skein.run", 1),
         ("skein.branch", 1),
@@ -94,6 +102,7 @@ def test_the_values_of_attributes(send: Any, values: Any) -> None:
     (found,) = send(span(**given))
     shown = values(found)
     assert shown.pop("skein.name") == "the name"
+    assert shown.pop("skein.kind") == "line"
     assert shown == {
         "skein.text": "Grüße 🧵",
         "skein.yes": True,
@@ -222,4 +231,54 @@ def test_a_call_of_another_driver_keeps_its_content_as_attributes(send: Any, val
 def test_only_a_call_has_the_attributes_of_a_model(send: Any, values: Any) -> None:
     """A run and an attempt have the sum of the tokens in `skein.metrics`."""
     (found,) = send(span("run", input_tokens=4))
-    assert not [name for name in values(found) if name.startswith("gen_ai.")]
+    named = {name for name in values(found) if name.startswith("gen_ai.")}
+    assert named == {"gen_ai.operation.name", "gen_ai.agent.name"}  # those of a workflow
+
+
+def test_the_attributes_of_the_run(send: Any, values: Any) -> None:
+    run, line = send(span("run"), span(number=5))
+    shown = values(run)
+    assert shown["gen_ai.operation.name"] == "invoke_workflow"
+    assert shown["gen_ai.agent.name"] == "the name"
+    assert shown["session.id"] == "20261224-100000-abcd"
+    assert not {"gen_ai.operation.name", "gen_ai.agent.name", "session.id"} & values(line).keys()
+
+
+@pytest.mark.parametrize(
+    ("contract", "capability", "operation"),
+    [
+        (MODEL, "complete", "chat"),
+        (MODEL, "structured", "chat"),
+        (MODEL, "embed", "embeddings"),
+        (MODEL, "other", None),
+        ("drivers:Notes", "complete", None),
+    ],
+)
+def test_the_operation_of_a_call(
+    send: Any, values: Any, contract: str, capability: str, operation: str | None
+) -> None:
+    (found,) = send(span("call", contract=contract, capability=capability))
+    assert values(found).get("gen_ai.operation.name") == operation
+
+
+@pytest.mark.parametrize(
+    ("attributes", "kind"),
+    [
+        ({"reason": "timeout", "message": "a long text"}, "timeout"),
+        ({"error_kind": "rate_limit"}, "rate_limit"),
+        ({"failure_reason": "loop_cap"}, "loop_cap"),
+        ({}, "_OTHER"),
+    ],
+)
+def test_the_type_of_an_error(
+    send: Any, values: Any, attributes: dict[str, Any], kind: str
+) -> None:
+    failed, passed = send(span(status="error", **attributes), span(number=5, **attributes))
+    assert values(failed)["error.type"] == kind and "error.type" not in values(passed)
+
+
+@pytest.mark.parametrize("value", ["", "Name", "both"])
+def test_a_wrong_setting_of_the_names(send: Any, receiver: Any, value: str) -> None:
+    with pytest.raises(ValueError, match='span_names must be "name" or "kind"'):
+        send(span(), span_names=value)
+    assert not receiver.got

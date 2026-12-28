@@ -23,17 +23,26 @@ def root(tmp_path: Path) -> Path:
     return tmp_path / "poems"
 
 
-def run(root: Path, endpoint: str, first: str = "rain", passes: bool = True) -> tuple[str, Path]:
+def run(
+    root: Path,
+    endpoint: str,
+    first: str = "rain",
+    passes: bool = True,
+    flow: str = "poems",
+    secret: str = SECRET,
+    **settings: str,
+) -> tuple[str, Path]:
     """A run that must pass, or fail: what it said, and its folder."""
     start = "SKEIN_SERVICES__TRACING__"
     environment = {
         f"{start}ENDPOINT": endpoint,
         f"{start}HEADERS": f"x-key={TOKEN}",
-        "POEM_KEY": SECRET,
+        "POEM_KEY": secret,
+        **{f"{start}{name.upper()}": value for name, value in settings.items()},
     }
     program = str(Path(sys.executable).with_name("skein"))
     done = subprocess.run(
-        [program, "run", "flows/poems.skein", "--input", f"first={first}"],
+        [program, "run", f"flows/{flow}.skein", "--input", f"first={first}"],
         cwd=root,
         env={**os.environ, **environment},
         capture_output=True,
@@ -61,7 +70,7 @@ def files(folder: Path) -> str:
 
 
 def test_the_tree_of_a_run(root: Path, receiver: Any, values: Any) -> None:
-    _, folder = run(root, receiver.url)
+    _, folder = run(root, receiver.url, span_names="kind")
     spans = receiver.spans()
     assert Counter(span["name"] for span in spans) == {
         "skein.run": 1,
@@ -93,9 +102,53 @@ def test_the_tree_of_a_run(root: Path, receiver: Any, values: Any) -> None:
     assert {got.headers["x-key"] for got in receiver.got} == {TOKEN}
 
 
+def test_the_names_say_what_ran(root: Path, receiver: Any, values: Any) -> None:
+    _, folder = run(root, receiver.url, first="words of a user")
+    spans = receiver.spans()
+    assert Counter((values(span)["skein.kind"], span["name"]) for span in spans) == {
+        ("run", "poems"): 1,
+        ("branch", "root"): 1,
+        ("branch", "Write one 1"): 1,
+        ("branch", "Write one 2"): 1,
+        ("line", "write"): 3,
+        ("line", "RUN Write one"): 1,
+        ("attempt", "run 1"): 3,
+        ("call", "model.complete"): 3,
+        ("call", "notes.add"): 3,
+        ("retry", "try 2"): 3,
+    }
+    assert values(spans[-1])["session.id"] == folder.name
+
+
+def test_no_secret_is_in_a_name(root: Path, receiver: Any) -> None:
+    """In the name of the flow, of a scenario, of a step and of a binding."""
+    secret = "zzsecretzz"
+    flow = root / "flows" / "poems.skein"
+    flow.write_text(flow.read_text().replace("Write one", f"Write {secret}"))
+    flow.rename(flow.with_name(f"{secret}.skein"))
+    steps = root / "steps" / "poems.py"
+    text = steps.read_text().replace("def write(", f"def {secret}(")
+    text = text.replace('"model": ["complete"]', f'"{secret}": ["complete"]')
+    steps.write_text(text.replace("drivers.model.", f"drivers.{secret}."))
+    config = root / "skein.toml"
+    config.write_text(config.read_text().replace("[drivers.model]", f"[drivers.{secret}]"))
+    settings = root / "config" / "drivers" / "model.yaml"
+    settings.rename(settings.with_name(f"{secret}.yaml"))
+    run(root, receiver.url, flow=secret, secret=secret)
+    names = {span["name"] for span in receiver.spans()}
+    assert {"***", "RUN Write ***", "Write *** 1", "***.complete"} <= names
+    assert secret not in json.dumps([got.body for got in receiver.got])
+
+
+def test_a_wrong_setting_of_the_names_does_not_fail_the_run(root: Path, receiver: Any) -> None:
+    _, folder = run(root, receiver.url, span_names="short")
+    assert 'span_names must be "name" or "kind"' in warning(folder)
+    assert not receiver.got
+
+
 def test_the_calls_of_the_model(root: Path, receiver: Any, values: Any) -> None:
     run(root, receiver.url)
-    calls = [span for span in receiver.spans() if span["name"] == "skein.call"]
+    calls = [span for span in receiver.spans() if values(span)["skein.kind"] == "call"]
     asked = [span for span in calls if values(span)["skein.binding"] == "model"]
     noted = [span for span in calls if values(span)["skein.binding"] == "notes"]
     assert (len(asked), len(noted)) == (3, 3)
@@ -115,7 +168,7 @@ def test_a_call_of_the_model_that_told_no_tokens(root: Path, receiver: Any, valu
     config = root / "skein.toml"
     config.write_text(config.read_text().replace("drivers:EchoModel", "drivers:SilentModel"))
     run(root, receiver.url, passes=False)
-    calls = [span for span in receiver.spans() if span["name"] == "skein.call"]
+    calls = [span for span in receiver.spans() if values(span)["skein.kind"] == "call"]
     assert calls
     for span in calls:
         shown = values(span)
