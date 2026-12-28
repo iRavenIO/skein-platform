@@ -35,3 +35,4 @@ Install: `uv add skein-tracing-otlp`
 | `headers` | str \| None | null | yes | Headers for each request: name=value, with commas between them. A comma or a percent sign in a value is written as %2C or %25. | none: environment only | `SKEIN_SERVICES__TRACING__HEADERS` |
 | `timeout` | float | 5.0 | no | Seconds to wait for the receiver. | `timeout` | `SKEIN_SERVICES__TRACING__TIMEOUT` |
 | `service_name` | str | "skein" | no | The service.name of the spans. | `service_name` | `SKEIN_SERVICES__TRACING__SERVICE_NAME` |
+| `span_names` | str | "name" | no | The names of the spans: "name" says what ran, such as model.complete; "kind" gives skein.run, skein.line and so on. | `span_names` | `SKEIN_SERVICES__TRACING__SPAN_NAMES` |

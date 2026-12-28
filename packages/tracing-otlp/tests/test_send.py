@@ -34,7 +34,7 @@ def export(url: str, count: int = 1, **settings: Any) -> None:
 
 def test_the_settings() -> None:
     defs = {item.name: item for item in settings_defs(Otlp.Config)}
-    assert set(defs) == {"endpoint", "headers", "timeout", "service_name"}
+    assert set(defs) == {"endpoint", "headers", "timeout", "service_name", "span_names"}
     assert defs["endpoint"].required and defs["headers"].secret and not defs["headers"].required
     assert defs["timeout"].default < 8  # the core sends the last spans for 8 s
     assert all(item.doc for item in defs.values())
