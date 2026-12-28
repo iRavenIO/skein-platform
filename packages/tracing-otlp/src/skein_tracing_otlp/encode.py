@@ -15,6 +15,7 @@ EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 PROMPT = ("gen_ai.content.prompt", "gen_ai.prompt")  # the name of the event, and its attribute
 COMPLETION = ("gen_ai.content.completion", "gen_ai.completion")
 OPERATIONS = {"complete": "chat", "structured": "chat", "embed": "embeddings"}  # of `Model`
+MOST_NAME = 200  # characters of a name; Saga of Odin refuses a span with a longer one
 
 
 def request(
@@ -51,7 +52,7 @@ def _span(span: Span, run_id: str, span_names: str) -> dict[str, Any]:
     made: dict[str, Any] = {
         "traceId": span.trace_id,
         "spanId": span.span_id,
-        "name": f"skein.{span.kind}" if span_names == "kind" else span.name,
+        "name": f"skein.{span.kind}" if span_names == "kind" else _short(span),
         "kind": CLIENT if span.kind in ("call", "retry") else INTERNAL,
         "startTimeUnixNano": start,
         "endTimeUnixNano": end,
@@ -63,6 +64,20 @@ def _span(span: Span, run_id: str, span_names: str) -> dict[str, Any]:
     if events:
         made["events"] = events
     return made
+
+
+def _short(span: Span) -> str:
+    """The name in at most `MOST_NAME` characters, with `…` where it is cut. The number of a pass
+    stays at its end. No `***` of the core is cut in two."""
+    name = span.name
+    if len(name) <= MOST_NAME:
+        return name
+    number = span.attributes.get("skein.pass")
+    end = "" if number is None else f" {number}"
+    cut = MOST_NAME - 1 - len(end)
+    while cut and name[cut - 1 : cut + 1] == "**":
+        cut -= 1
+    return f"{name[:cut]}…{end}"
 
 
 def _nanos(moment: str) -> str:

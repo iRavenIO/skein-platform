@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -282,3 +283,29 @@ def test_a_wrong_setting_of_the_names(send: Any, receiver: Any, value: str) -> N
     with pytest.raises(ValueError, match='span_names must be "name" or "kind"'):
         send(span(), span_names=value)
     assert not receiver.got
+
+
+@pytest.mark.parametrize("letter", ["a", "ß", "詩", "🧵"])
+def test_a_name_of_200_characters_stays_and_one_of_201_is_cut(
+    send: Any, values: Any, letter: str
+) -> None:
+    fits, long = letter * 200, letter * 201
+    first, second = send(replace(span(), name=fits), replace(span(number=5), name=long))
+    assert first["name"] == fits
+    assert second["name"] == letter * 199 + "…" and len(second["name"]) == 200
+    assert values(second)["skein.name"] == long
+
+
+def test_the_passes_of_a_long_scenario_stay_different(send: Any) -> None:
+    scenario = "long " * 60
+    passes: list[dict[str, Any]] = [{"pass": 1}, {"pass": 12}]
+    found = send(
+        *(replace(span("branch", **given), name=f"{scenario}{given['pass']}") for given in passes)
+    )
+    assert [s["name"] for s in found] == [f"{scenario[:197]}… 1", f"{scenario[:196]}… 12"]
+
+
+@pytest.mark.parametrize(("before", "mask"), [(196, "***"), (197, ""), (198, ""), (199, "")])
+def test_a_mask_is_not_cut_in_two(send: Any, before: int, mask: str) -> None:
+    (found,) = send(replace(span(), name="a" * before + "***" + "b" * 20))
+    assert found["name"] == "a" * before + mask + "…"
