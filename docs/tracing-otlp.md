@@ -64,14 +64,14 @@ The key needs the scope `saga.ingest`:
 export SKEIN_SERVICES__TRACING__HEADERS="Authorization=Bearer $SAGA_KEY"
 ```
 
-Saga keeps only the attributes that it knows from OpenTelemetry. **All `skein.*` attributes are dropped**, so the name of a span is what says which line or call it was. Saga keeps:
+Saga keeps only the attributes that it knows from OpenTelemetry. **All `skein.*` attributes are dropped**, so the name of a span is what says which line or call it was. Saga refuses a span with a name of more than 200 characters, so [a long name is cut](#what-is-sent). Saga drops `skein.name`, which has all of it. Saga keeps:
 
 - the name, the times, the status and the place of a span in its trace;
 - the model, the provider, the session and the number of tokens;
 - `gen_ai.operation.name`, `gen_ai.agent.name`, `error.type` and `service.name`;
 - the prompt and the answer, when Saga is set to keep content.
 
-This was not tried against a running Odin. On 28 December 2026 the spans of a run with fake calls, in the form of version 0.1.3 of this package, went through the reader of Saga 0.6.2, and none was refused.
+This was not tried against a running Odin. On 28 December 2026 the spans of two runs with fake calls, one of them with a scenario name of 310 characters, went through the reader and the checks of Saga 0.6.2. All 20 spans of each run were taken, and each had its parent.
 
 ## What is sent
 
@@ -87,6 +87,7 @@ One request holds at most 500 spans and one resource, that of the run, with `ser
 | a retry of that call | the number of the try: `try 2` | `skein.retry` | client |
 
 - A name is made of names from the source of the project, never of the text of a line or of an input. The core masks the secrets in a name, as in an attribute. As everywhere, a secret of fewer than 4 characters is not masked.
+- A name of more than 200 characters is cut to 200, and `…` marks the cut. The number of a pass stays at its end, and a `***` is not cut in two. `skein.name` has all of the name. Saga of Odin refuses a span with a longer name.
 - The attribute `skein.kind` has the kind (`run`, `line` and so on) and `skein.name` has the name, with either setting. The attributes of the core keep their names, all with `skein.` in front.
 - Text, numbers, truth values and lists of one simple type go as they are. Anything else, such as `skein.settings`, goes as its JSON text.
 - A span that failed has the status `error`, with the message, the reason or the kind of the error. It also has [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.46.0/docs/registry/attributes/error.md): the reason or the kind of the error, or `_OTHER` when there is none.
